@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+
+mapfile -t input < "${1:-./input}"
+
+declare -ai frequencies=()
+
+for i in "${input[@]}"; do
+	frequencies[i]+=1
+done
+
+sorted=()
+for i in "${!frequencies[@]}"; do
+	val=${frequencies[i]}
+	for ((j = ${#sorted[@]}; j > 0; j--)); do
+		((${frequencies[${sorted[j-1]}]} < val)) && break
+	done
+
+	for ((k = ${#sorted[@]} - 1; k >= j; k--));do
+		sorted[k+1]=${sorted[k]}
+	done
+	sorted[j]=$i
+done
+
+for i in "${!sorted[@]}"; do
+	printf '#%d: %d		c %d\n' "$i" "${sorted[i]}" \
+	       	"${frequencies[${sorted[i]}]}"
+done
+
