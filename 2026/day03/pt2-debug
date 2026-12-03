@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+
+mapfile file < pt2
+
+# this is so cursed
+exec bash <(printf '%s' "${file[@]//'			#	'/'				'}")

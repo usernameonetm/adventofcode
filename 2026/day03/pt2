@@ -24,6 +24,8 @@ for ((y = 0; y < height; y++)); do
 			for ((dx = 1; dx < width - x; dx++)); do
 				# debugging code
 			#	printf '\e[2J\e[H'
+			#	printf '\e[2m%s\e[0m\n' "${input[@]}"
+			#	printf '\e[H\e[1m'
 			#	printf '\e[%d;%df%c' "$((y+1))" "$((x+1))" \
 			#	       	"${input[y]:x:1}"
 			#	printf '\e[%d;%df%c' "$((y+dy+1))" "$((x+dx+1))" \
@@ -32,7 +34,7 @@ for ((y = 0; y < height; y++)); do
 			#		"${input[y+dx+dy]:x+dx-dy:1}" 
 			#	printf '\e[%d;%df%c' "$((y+dx+1))" "$(((x-dy)+1))" \
 			#		"${input[y+dx]:x-dy:1}"
-			#	printf '\e[%df' "$((height+1))"
+			#	printf '\e[0m\e[%df' "$((height+1))"
 			#	printf 'x=%d y=%d; dx=%d dy=%d; count=%d\n'\
 			#		"$x" "$y" "$dx" "$dy" "$count"
 			#	read -u 1 -p '[press enter to continue]'
