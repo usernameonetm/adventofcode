@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+
+# the plan:
+# go over every tree an find every matching tree
+
+mapfile -t input
+
+width=${#input}
+height=${#input[@]}
+total=$((width * height))
+count=0
+
+for ((y = 0; y < height; y++)); do
+	for ((x = 0; x < width; x++)); do
+		printf '\rchecking %*d / %d; map is %dx%d; found %d so far' \
+		       	"${#total}" "$(((y * width) + (x + 1)))" "$total" \
+			"${width}" "${height}" "$count"
+		if [[ ${input[y]:x:1} != '#' ]]; then
+			continue # skip everything that is not a tree
+		fi
+
+		# we are on a tree; now find any squares
+		for ((dy = 0; dy < height - y; dy++)); do
+			for ((dx = 1; dx < width - x; dx++)); do
+				# debugging code
+			#	printf '\e[2J\e[H'
+			#	printf '\e[%d;%df%c' "$((y+1))" "$((x+1))" \
+			#	       	"${input[y]:x:1}"
+			#	printf '\e[%d;%df%c' "$((y+dy+1))" "$((x+dx+1))" \
+			#		"${input[y+dy]:x+dx:1}"
+			#	printf '\e[%d;%df%c' "$((y+dx+dy+1))" "$(((x+dx-dy)+1))" \
+			#		"${input[y+dx+dy]:x+dx-dy:1}" 
+			#	printf '\e[%d;%df%c' "$((y+dx+1))" "$(((x-dy)+1))" \
+			#		"${input[y+dx]:x-dy:1}"
+			#	printf '\e[%df' "$((height+1))"
+			#	printf 'x=%d y=%d; dx=%d dy=%d; count=%d\n'\
+			#		"$x" "$y" "$dx" "$dy" "$count"
+			#	read -u 1 -p '[press enter to continue]'
+				#
+				if [[ ${input[y+dy]:x+dx:1} != '#' ]]; then
+					continue # skip everything that is no...
+				fi
+				if [[ ${input[y+dx+dy]:x+dx-dy:1} != '#' ]] || \
+					((x+dx-dy < 0));then
+					# the lower-right corner for these upper
+					# corners is not a tree; continue search
+					continue
+				fi
+				if [[ ${input[y+dx]:x-dy:1} != '#' ]] || \
+					((x-dy < 0)); then
+					# same for the lower-left
+					continue
+				fi
+				# all the corners are there; we found a square!
+				((count++))
+			done
+		done
+	done
+done
+
+echo
+echo "found $count squares"
