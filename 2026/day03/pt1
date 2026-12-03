@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+
+# the plan:
+# go over every tree an find every matching tree
+
+mapfile -t input
+
+width=${#input}
+height=${#input[@]}
+count=0
+
+for ((y = 0; y < height; y++)); do
+	for ((x = 0; x < width; x++)); do
+		printf '\rchecking %*dx%*d / %dx%d' "${#width}"  "$((x + 1))" \
+		                                    "${#height}" "$((y + 1))" \
+						    "${width}"   "${height}"
+		if [[ ${input[y]:x:1} != '#' ]]; then
+			continue # skip everything that is not a tree
+		fi
+
+		# we are on a tree; now find any squares
+		for ((size = 1; size < width - x; size++)); do
+			if [[ ${input[y]:x+size:1} != '#' ]]; then
+				continue # skip everything that is not a tree
+			fi
+			if [[ ${input[y+size]:x+size:1} != '#' ]]; then
+				# the lower-right corner for these upper corners
+				# is not a tree; continue searching
+				continue
+			fi
+			if [[ ${input[y+size]:x:1} != '#' ]]; then
+				# same for the lower-left
+				continue
+			fi
+			# all the corners are there; we found a square!
+			((count++))
+		done
+	done
+done
+
+echo
+echo "found $count squares"
