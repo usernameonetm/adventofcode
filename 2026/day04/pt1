@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# this is unfinished and bad
+# im gonna just pretty much copy dave(https://github.com/bahamas10/)'s
+# algorithm and call it a day
+[[ -n $1 ]] || {
+	echo "[ERROR] use other script or add argument to override" >&2
+	exit 72
+}
+
+shopt -s extglob
+
+getcol() {
+	local color=$1
+
+	case "$color" in
+		0 ) echo 'r' ;;
+		1 ) echo 'o' ;;
+		2 ) echo 'y' ;;
+		3 ) echo 'g' ;;
+		4 ) echo 'b' ;;
+		5 ) echo 'v' ;;
+		* ) return 1 ;;
+	esac
+}
+
+mapfile -t input
+
+for line in "${input[@]}"; do
+	seq=()
+	seqlen=
+	seqstart=0
+	atstart=true
+	linelen=${#line}
+	for ((i = 0; i < linelen; i++)); do
+		c=${line:i:1}
+		if $atstart && [[ $c == '?' ]]; then
+			seqstart=$((i +1))
+#			echo a
+			continue
+		else
+#			echo b
+			atstart=false
+			seq+=( $c )
+			((i == seqstart)) && { 
+#				echo c
+				continue
+			}
+		fi
+
+#		echo " $c ${seq[0]}"
+		if [[ "${seq[0]}" == $c || -n $seqlen ]]; then
+#			echo -n d
+			# potential repeat? check the rest of the sequence
+			[[ -z $seqlen ]] && ((seqlen = i - seqstart))
+#			echo " $seqlen $((seqlen))" # $(((i-seqstart)% seqlen))"
+			if [[ "${seq[(i-seqstart)% seqlen]}" == $c ]]; then
+				: # the sequence is matching
+#				echo -n e
+			else
+#				echo -n f
+				# the sequence is NOT matching; reset the
+				# variables because this is not the sequence
+				seqlen=
+			fi
+		fi
+	done
+	printf ' | %s -> ' "$line"
+	if [[ -z $seqlen ]]; then
+		seqlen=${#seq[@]}
+	fi
+	seq=( "${seq[@]::seqlen}" )
+	printf '%s' "${seq[@]}"
+	printf ' {#%s} [%s] -> ' "$seqlen" "$seqstart"
+#	exit
+	if ((seqlen == 0)); then
+		# the barcode is probably '???' or equivalent;
+		# so choose a random color
+		output=$(getcol $((RANDOM % 6)))
+		printf '? -->> \e[1;32m%s\e[0m\n' "$output"
+		continue
+	fi
+	# rotate the sequence by seqstart
+	((rot = seqlen - seqstart)) #, seqlen <= 0 ? (rotadd = 1) : (rotadd = seqlen)))
+	while ((rot < 0)); do ((rot += seqlen)); done
+	seq=(	"${seq[@]:rot}"
+		"${seq[@]:0:rot}" )
+	printf '%s' "${seq[@]}"
+
+	# ok now check if the sequence is good
+	printf -v seqstr '%s' "${seq[@]}"
+	test_str=''
+	for ((i = 0; i <${#line}; i++)); do
+		test_str+=$seqstr
+	done
+	test_str=${test_str:0:linelen}
+	if [[ $test_str == $line ]]; then
+		# sequence is good;
+		output=$seqstr
+		printf ' -->> \e[1;32m%s\e[0m' "$output"
+	fi
+
+	printf '\n'
+done
+#declare -p input

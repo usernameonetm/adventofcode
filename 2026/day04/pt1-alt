@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+
+mapfile -t input
+
+fold() {
+#	local s
+#	while read -rn "$1" -d '' s || [[ -n $s ]]; do
+#		echo "$s"
+#	done
+	echo \ fold
+	command fold -w "$1"
+}
+
+count=0
+
+for barcode in "${input[@]}"; do
+	echo  a "$barcode"
+	for ((i = 1; i <${#barcode}; i++)); do
+		echo '  'b $i
+		mapfile -t folded <<< "$(fold "$i" <<< "$barcode")"
+		for ((x = 0; x < $i; x++)); do
+			echo '    'c \$x $x
+			char=
+			for ((y = 1; y <${#folded[@]}; y++)); do
+				echo '       'd \$y $y
+				c=${folded[y]:x:1}
+				[[ -n $c ]] || continue
+				echo '       'e \$c "$c"
+				[[ $c == '?' ]] && continue
+				[[ -n $char ]] || char=$c
+				echo '       'g \$char "$char"
+				[[ $c == "$char" ]] || continue 3
+				echo '       'h 
+			done
+			echo '    'i
+		done
+		echo '  'j
+		break
+	done
+	echo ''k
+	((count += $i))
+	echo "total is $count"
+#	exit
+done
+
+echo "total is $count"

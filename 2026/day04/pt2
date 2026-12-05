@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+
+read -rd '' input
+
+exec ./pt1-alt <<< "${input//$'\n'}"
